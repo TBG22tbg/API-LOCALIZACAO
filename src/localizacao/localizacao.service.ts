@@ -68,9 +68,9 @@ async buscarCidade(cidade:string){
         // language: informações traduzidas para o português
         // countryCode: fazemos busca dentro do Brasil
         const resposta = await lastValueFrom(
-            this.httpService.get('https://geocoding-api.open-meteo.com/v1/serch', {
+            this.httpService.get('https://geocoding-api.open-meteo.com/v1/search', {
                 params: {
-                    nome: cidade.trim(),
+                    name: cidade.trim(),
                     count: 1,
                     language: 'pt',
                     countryCode: 'BR'
@@ -85,7 +85,7 @@ async buscarCidade(cidade:string){
         }
         // Pegamos o primeiro resultado trazido
         const localizacao = dados.results[0];
-        // Retornamos de forma visual os dados para que o usuário veja
+      //Retornamos
         return {
             cidade: localizacao.name,
             estado: localizacao.admin1, // admin1 representa o estado/região dentro da API
@@ -94,14 +94,33 @@ async buscarCidade(cidade:string){
             longitude: localizacao.longitude
         }
     } catch (erro) {
-        if (erro instanceof NotFoundException || 
-            erro instanceof BadRequestException
-        ){
+        if (erro instanceof NotFoundException ||
+             erro instanceof BadRequestException
+        ) {
             throw erro;
         }
         throw new ServiceUnavailableException(
             'Não foi possivel consultar o serviço de localização',
         );
     }
+}
+async buscarCepComCoordenadas(cep:string){
+    //Primeiro vamos buscar o CEP
+    const endereco = await this.buscarCep(cep);
+ //Depois utilizando a cidade retornada para consultar a latitude e a longitude
+    const localizacao = await this.buscarCidade(endereco.cidade);
+  //    Monatmos uma nova resposta
+    return {
+        cep: endereco.cep,
+        logradouro: endereco.logradouro,
+        bairro: endereco.bairro,
+        cidade: endereco.cidade,
+        estado: endereco.estado,
+        latitude: localizacao.latitude,
+        longitude: localizacao.longitude,
+ 
+   
+   
+    };
 }
 }
